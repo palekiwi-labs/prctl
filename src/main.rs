@@ -1,24 +1,18 @@
 use clap::Parser;
 
 use prctl::cli::{Cli, Commands};
+use prctl::git::GitHubRepo;
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
-    match &cli.command {
+    match cli.command {
         Commands::Show { pr_number, repo } => {
-            let path = repo.as_deref().unwrap_or(".");
+            let repo = GitHubRepo::from_path(repo)?;
 
-            match gix::discover(path) {
-                Ok(repo) => {
-                    println!("Found repo at: {:?}", repo.git_dir());
-                }
-                Err(e) => {
-                    println!("Not in a git repo: {}", e);
-                }
-            }
-
-            println!("PR #{} in repo #{:?}", pr_number, repo);
+            println!("PR #{} for repo {}/{}", pr_number, repo.owner, repo.name);
         }
     }
+
+    Ok(())
 }
