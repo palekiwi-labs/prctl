@@ -1,22 +1,10 @@
-use clap::{Parser, Subcommand};
+use clap::Parser;
 
-#[derive(Parser)]
-struct Cli {
-    #[command(subcommand)]
-    command: Commands,
-}
-
-#[derive(Subcommand)]
-enum Commands {
-    Show {
-        pr_number: u32,
-        #[arg(long)]
-        repo: Option<String>,
-    }
-}
+use prctl::cli::{Cli, Commands};
 
 fn main() {
     let cli = Cli::parse();
+
     match &cli.command {
         Commands::Show { pr_number, repo } => {
             println!("PR #{} in repo #{:?}", pr_number, repo);
